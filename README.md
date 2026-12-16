@@ -10,9 +10,9 @@
 
 ### 效果预览
 
-![右侧栏 Word 预览编辑效果：分页文档、工具栏与保存按钮](screenshot.png)
+![右侧栏 Word 预览编辑效果：文档标题区域、工具栏与保存按钮](screenshot.png)
 
-*在 DeepSeek Harness 0.3.0-rc.2 桌面版右侧栏打开一本中文技术文档的实际效果（SuperDoc 2.10，分页预览与编辑工具栏）。*
+*在 DeepSeek Harness 0.3.0-rc.2 桌面版右侧栏打开中文文档时的顶部界面（SuperDoc 2.10，仅展示文档标题区与工具栏）。*
 
 ## 目录
 
