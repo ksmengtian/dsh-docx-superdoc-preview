@@ -1,0 +1,68 @@
+{
+  "name": "dsh-docx-superdoc-preview",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness 插件：在右侧栏分页预览并编辑 Word (.docx)，保存回原文件；可显示 OMML 公式（只读）。",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": {
+      "default": "./index.js"
+    },
+    "./client": {
+      "default": "./client.js"
+    },
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE",
+    "screenshot.png"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-documentpreview",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2 || ^0.2.2-rc.5",
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@superdoc/docx-engine": "0.9.0",
+    "fflate": "0.8.3",
+    "superdoc": "2.10.0"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "docx",
+    "word",
+    "editor",
+    "superdoc",
+    "omml",
+    "office"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ksmengtian/dsh-docx-superdoc-preview.git"
+  },
+  "homepage": "https://github.com/ksmengtian/dsh-docx-superdoc-preview#readme",
+  "bugs": {
+    "url": "https://github.com/ksmengtian/dsh-docx-superdoc-preview/issues"
+  },
+  "author": "ksmengtian",
+  "license": "MIT"
+}

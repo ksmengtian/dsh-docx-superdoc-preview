@@ -1,0 +1,7 @@
+# dsh-docx-superdoc-preview bundle layer.
+#
+# Inserts this plugin's host row. Prefer this bundle entry OR the equivalent
+# `insert` block in the profile patch layer — never both.
+- insert:
+    - id: docx-superdoc-preview
+      name: dsh-docx-superdoc-preview
