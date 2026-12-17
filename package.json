@@ -1,6 +1,6 @@
 {
   "name": "dsh-docx-superdoc-preview",
-  "version": "0.2.2",
+  "version": "1.0.0",
   "description": "DeepSeek Harness 插件：在右侧栏分页预览并编辑 Word (.docx)，保存回原文件；可显示 OMML 公式（只读）。",
   "type": "module",
   "main": "index.js",
