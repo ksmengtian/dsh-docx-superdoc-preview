@@ -142,6 +142,14 @@ window.__ModuleLoader__.load({
       // each symbol and pushing the glyphs into the following text.
       ".dsh-docx-superdoc .sd-math { vertical-align: baseline !important; min-height: 0 !important; min-width: 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; line-height: 1.15; text-indent: 0 !important; }",
       ".dsh-docx-superdoc .sd-math math { margin: 0 !important; padding: 0 !important; }",
+      // Justified paragraphs containing inline OMML: the engine computes a
+      // negative word-spacing to squeeze the line into its measured width.
+      // With only one ordinary space on the line that space can become
+      // extremely negative (e.g. -71px), pulling the following text back on
+      // top of the equation. Neutralise that negative spacing; then apply a
+      // small, fixed horizontal condensation so the now-uncompressed line
+      // still ends inside the page instead of being clipped at the margin.
+      ".dsh-docx-superdoc .superdoc-line[style*='word-spacing: -']:has(.sd-math) { word-spacing: 0 !important; transform: scaleX(0.94); transform-origin: left top; }",
     ].join("\n");
 
     function ensureLayoutCss() {
