@@ -311,7 +311,7 @@ export function apply(ctx) {
     path: '/docx-superdoc/ping',
     handler: (req, res) => {
       if (cors(req, res)) return
-      sendJson(res, 200, { ok: true, version: '0.2.0' })
+        sendJson(res, 200, { ok: true, version: '0.2.1' })
     },
   }))
 

@@ -135,8 +135,12 @@ window.__ModuleLoader__.load({
       // formulas sit below the text baseline while the surrounding unit text
       // keeps the text baseline (the "formula low, unit high" symptom) and
       // lets tall sub/superscript boxes stretch the line. Restore baseline
-      // alignment and stop the box from reserving extra height.
-      ".dsh-docx-superdoc .sd-math { vertical-align: baseline !important; min-height: 0 !important; min-width: 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; line-height: 1.15; }",
+      // alignment and stop the box from reserving extra height. Also clear
+      // the inherited paragraph first-line indent: a paragraph with
+      // `w:ind w:firstLine="420"` made every inline-block equation inherit
+      // 28 px text-indent *inside its own box*, producing a large gap before
+      // each symbol and pushing the glyphs into the following text.
+      ".dsh-docx-superdoc .sd-math { vertical-align: baseline !important; min-height: 0 !important; min-width: 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; padding: 0 !important; line-height: 1.15; text-indent: 0 !important; }",
       ".dsh-docx-superdoc .sd-math math { margin: 0 !important; padding: 0 !important; }",
     ].join("\n");
 
@@ -167,6 +171,28 @@ window.__ModuleLoader__.load({
       }
       return undefined;
     }
+    /**
+     * The module can be hot-replaced while its injected SuperDoc <script>
+     * (and global) stays alive. Remember which build the live script carries
+     * in the DOM so a hot-replaced module reuses it instead of injecting a
+     * second copy (duplicate Yjs/Konva breaks initialization).
+     */
+    function existingLoadedVersion() {
+      const scripts = document.querySelectorAll("script[data-dsh-docx-superdoc-version]");
+      if (scripts.length > 0) {
+        const value = scripts[scripts.length - 1].getAttribute("data-dsh-docx-superdoc-version");
+        if (value) return value;
+      }
+      const legacyScripts = document.querySelectorAll('script[src*="/docx-superdoc/assets/superdoc.min.js"]');
+      if (legacyScripts.length > 0) {
+        const last = legacyScripts[legacyScripts.length - 1];
+        try {
+          const value = new URL(last.src, location.href).searchParams.get("v");
+          if (value) return value;
+        } catch (error) {}
+      }
+      return undefined;
+    }
 
     function loadSuperDoc(version) {
       if (typeof globalThis.SUPERDOC_ENGINE_CDN_BASE_URL !== "string") {
@@ -174,7 +200,13 @@ window.__ModuleLoader__.load({
       }
       ensureLayoutCss();
       const existing = superdocClass();
-      if (existing !== undefined && loadedVersion === version) return Promise.resolve(existing);
+      if (existing !== undefined) {
+        const known = loadedVersion !== undefined ? loadedVersion : existingLoadedVersion();
+        if (known === version) {
+          loadedVersion = version;
+          return Promise.resolve(existing);
+        }
+      }
       if (scriptPromise !== undefined && loadingVersion === version) return scriptPromise;
       // A global left behind by an older build must not be reused with a newer
       // engine: reload the script for the version the host reports.
@@ -200,6 +232,7 @@ window.__ModuleLoader__.load({
             return;
           }
           loadedVersion = version;
+          script.setAttribute("data-dsh-docx-superdoc-version", version);
           resolve(ctor);
         });
         script.addEventListener("error", () => {
@@ -213,6 +246,50 @@ window.__ModuleLoader__.load({
       });
       scriptPromise.catch(() => { scriptPromise = undefined; });
       return scriptPromise;
+    }
+
+    /**
+     * SuperDoc 2.10's built-in context menu labels are English-only. The
+     * document editor should follow the system language; map the built-in
+     * item ids when the OS locale is Chinese. Unknown/custom items and all
+     * menu callbacks, panels and disabled states stay untouched.
+     */
+    const CONTEXT_MENU_ZH = {
+      "accept-change": "接受修订",
+      "reject-change": "拒绝修订",
+      "comment": "添加批注",
+      "cut": "剪切",
+      "copy": "复制",
+      "paste": "粘贴",
+      "undo": "撤销",
+      "redo": "重做",
+      "insert-link": "插入链接",
+      "insert-table": "插入表格",
+      "insert-footnote": "插入脚注",
+      "update-table-of-contents": "更新目录",
+      "insert-text-ai": "插入文本",
+      "edit-table": "编辑表格",
+      "table-properties": "表格属性…",
+      "cell-background": "单元格底纹",
+      "list-restart-numbering": "重新开始编号",
+      "list-continue-numbering": "继续编号",
+      "list-decrease-indent": "减少缩进",
+      "list-increase-indent": "增加缩进",
+    };
+    function contextMenuLocalization() {
+      const language = String(navigator.language || "").toLowerCase();
+      if (!language.startsWith("zh")) return undefined;
+      return {
+        menuProvider(_context, sections) {
+          return sections.map((section) => ({
+            ...section,
+            items: section.items.map((item) => {
+              const label = CONTEXT_MENU_ZH[item.id];
+              return label === undefined ? item : { ...item, label };
+            }),
+          }));
+        },
+      };
     }
 
     const headerStyle = {
@@ -281,7 +358,7 @@ window.__ModuleLoader__.load({
             const instance = new Ctor({
               selector: host,
               toolbar: toolbar,
-              ui: { toolbar: { container: toolbar, responsiveToContainer: true } },
+              ui: { toolbar: { container: toolbar, responsiveToContainer: true }, contextMenu: contextMenuLocalization() },
               user: { name: "User" },
               document: blob,
               documentMode: "editing",
