@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH sidebar Word preview and edit",
+    "description": "Preview and edit Word documents (.docx) in the DeepSeek Harness sidebar and save them back to the original file; only supports displaying native Word OMML formulas."
+  }
+}
