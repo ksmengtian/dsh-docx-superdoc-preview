@@ -51,8 +51,12 @@ window.__ModuleLoader__.load({
       actualSize: "100%",
     };
 
+    function systemPrefersChinese() {
+      return String(navigator.language || "zh").toLowerCase().startsWith("zh");
+    }
+
     function fallbackT(key) {
-      const dict = String(navigator.language || "zh").toLowerCase().startsWith("zh") ? zh : en;
+      const dict = systemPrefersChinese() ? zh : en;
       return dict[key] || key;
     }
 
@@ -150,6 +154,12 @@ window.__ModuleLoader__.load({
       // small, fixed horizontal condensation so the now-uncompressed line
       // still ends inside the page instead of being clipped at the margin.
       ".dsh-docx-superdoc .superdoc-line[style*='word-spacing: -']:has(.sd-math) { word-spacing: 0 !important; transform: scaleX(0.94); transform-origin: left top; }",
+      // Add a visible localized label after the host document preview's round
+      // reload icon, scoped to the viewers registered by this plugin. The
+      // icon/button and its click behaviour still belong to the host; only its
+      // width and the visible trailing text are adjusted.
+      `[data-document-preview="${VIEW_ID}"] [data-textpreview-tool="reload"] { width: auto !important; padding: 6px 7px !important; gap: 3px; }`,
+      `[data-document-preview="${VIEW_ID}"] [data-textpreview-tool="reload"]::after { content: "${systemPrefersChinese() ? "重载" : "Reload"}"; font-size: 12px; line-height: 1; white-space: nowrap; }`,
     ].join("\n");
 
     function ensureLayoutCss() {
@@ -285,8 +295,7 @@ window.__ModuleLoader__.load({
       "list-increase-indent": "增加缩进",
     };
     function contextMenuLocalization() {
-      const language = String(navigator.language || "").toLowerCase();
-      if (!language.startsWith("zh")) return undefined;
+      if (!systemPrefersChinese()) return undefined;
       return {
         menuProvider(_context, sections) {
           return sections.map((section) => ({

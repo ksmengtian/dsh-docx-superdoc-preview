@@ -1,7 +1,7 @@
 {
   "name": "dsh-docx-superdoc-preview",
-  "version": "1.0.0",
-  "description": "DeepSeek Harness 插件：在右侧栏分页预览并编辑 Word (.docx)，保存回原文件；可显示 OMML 公式（只读）。",
+  "version": "1.0.1",
+  "description": "DeepSeek Harness 插件：在右侧栏分页预览并编辑 Word (.docx)，保存回原文件；仅支持Word 原生 OMML 公式显示。",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -11,6 +11,7 @@
     "./client": {
       "default": "./client.js"
     },
+    "./locale/*.json": "./locale/*.json",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
@@ -18,7 +19,9 @@
     "index.js",
     "client.js",
     "cordis.patch.yml",
+    "locale",
     "README.md",
+    "README.en.md",
     "LICENSE",
     "screenshot.png"
   ],
