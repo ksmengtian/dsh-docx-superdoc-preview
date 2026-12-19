@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH右侧栏Word预览及编辑",
+    "description": "在 DeepSeek Harness 右侧栏分页预览并编辑 Word 文档（.docx），保存回原文件；仅支持Word 原生 OMML 公式显示。"
+  }
+}
